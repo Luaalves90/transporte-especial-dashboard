@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório Executivo | Transporte Especial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --ink:#0f172a;
+      --muted:#64748b;
+      --line:#dbe4ef;
+      --paper:#ffffff;
+      --bg:#f4f7fb;
+      --navy:#0b1f3a;
+      --navy2:#102a4c;
+      --blue:#2563eb;
+      --sky:#38bdf8;
+      --cyan:#0891b2;
+      --rose:#be185d;
+      --violet:#6d28d9;
+      --green:#15803d;
+      --amber:#b45309;
+      --slate:#475569;
+      --gray:#cbd5e1;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 12% -12%, rgba(37,99,235,.16), transparent 28rem),
+        radial-gradient(circle at 92% 0%, rgba(56,189,248,.18), transparent 24rem),
+        linear-gradient(180deg,#eef3f9 0%,#f8fafc 48%,#fff 100%);
+    }
+
+    .page{max-width:1240px;margin:0 auto;padding:28px}
+    .hero{
+      position:relative;overflow:hidden;border-radius:34px;
+      background:linear-gradient(135deg,rgba(11,31,58,.99),rgba(16,42,76,.99) 58%,rgba(30,64,115,.99));
+      color:white;padding:42px;box-shadow:0 30px 80px rgba(11,31,58,.28);
+    }
+    .hero:before{
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px),
+                 linear-gradient(180deg,rgba(255,255,255,.055) 1px,transparent 1px);
+      background-size:44px 44px;
+      mask-image:linear-gradient(90deg,rgba(0,0,0,.42),transparent 72%);
+      pointer-events:none;
+    }
+    .hero:after{
+      content:"";position:absolute;width:420px;height:420px;border-radius:999px;
+      border:76px solid rgba(255,255,255,.075);right:-170px;bottom:-250px;
+    }
+    .hero-content{position:relative;z-index:1}
+    .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#bae6fd;font-weight:900}
+    .hero h1{max-width:920px;margin:14px 0 0;font-size:clamp(34px,5vw,60px);line-height:.98;font-weight:950;letter-spacing:-.05em}
+    .hero p{max-width:820px;margin:18px 0 0;color:#cbd5e1;line-height:1.72;font-size:16px}
+    .hero-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+    .btn{
+      appearance:none;border:1px solid rgba(255,255,255,.16);border-radius:14px;
+      padding:12px 16px;font-size:13px;font-weight:850;cursor:pointer;text-decoration:none;
+      transition:.18s ease;display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn-primary{background:#fff;color:#0f172a}
+    .btn-ghost{background:rgba(255,255,255,.08);color:#fff}
+    .btn:hover{transform:translateY(-1px)}
+    .hero-meta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:32px}
+    .hero-card{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.085);backdrop-filter:blur(12px);border-radius:22px;padding:18px}
+    .hero-card span{display:block;color:#cbd5e1;font-size:12px;font-weight:750}
+    .hero-card strong{display:block;margin-top:7px;color:#fff;font-size:32px;line-height:1;font-weight:950;letter-spacing:-.04em}
+    .hero-card small{display:block;margin-top:8px;color:#93c5fd;font-size:12px;font-weight:700}
+
+    .section{margin-top:24px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+    .grid-main{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .panel{
+      background:rgba(255,255,255,.97);border:1px solid rgba(219,228,239,.96);
+      border-radius:30px;box-shadow:0 22px 60px rgba(15,23,42,.07);overflow:hidden;
+    }
+    .panel-pad{padding:26px}
+    .label{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:.18em;font-weight:950}
+    .label:before{content:"";width:7px;height:7px;border-radius:999px;background:var(--blue)}
+    h2{margin:7px 0 0;font-size:23px;line-height:1.15;letter-spacing:-.025em;font-weight:950;color:#0f172a}
+    .desc{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.6}
+    .chart{position:relative;height:330px}
+    .chart-lg{position:relative;height:430px}
+    .chart-xl{position:relative;height:500px}
+
+    .metric-list{display:grid;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#fff;margin-top:20px}
+    .metric-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 18px;border-bottom:1px solid var(--line)}
+    .metric-row:last-child{border-bottom:none}
+    .metric-row .name{font-size:14px;color:#334155;font-weight:800}
+    .metric-row .note{display:block;margin-top:3px;color:#94a3b8;font-size:12px;font-weight:700}
+    .metric-row .value{font-size:28px;line-height:1;font-weight:950;color:#0f172a;white-space:nowrap}
+
+    .insight{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 18px 48px rgba(15,23,42,.055)}
+    .insight span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:950}
+    .insight strong{display:block;margin-top:12px;font-size:34px;line-height:1;font-weight:950;letter-spacing:-.045em}
+    .insight p{margin:11px 0 0;color:#475569;font-size:13.5px;line-height:1.58}
+
+    .note-box{border-radius:24px;border:1px solid #fde68a;background:#fffbeb;color:#78350f;padding:18px;line-height:1.62;font-size:13.5px}
+    .ok-box{border-radius:24px;border:1px solid #bbf7d0;background:#f0fdf4;color:#14532d;padding:18px;line-height:1.62;font-size:13.5px}
+    .report{background:#fff;border:1px solid var(--line);border-radius:26px;padding:28px;line-height:1.88;font-size:15px;color:#243244}
+    .report p{margin:0 0 16px}.report p:last-child{margin-bottom:0}
+    .footer{text-align:center;color:#94a3b8;font-size:12px;padding:26px 0 6px}
+
+    .table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:#fff}
+    .table th,.table td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:13.5px}
+    .table th{background:#f8fafc;color:#334155;font-weight:900}
+    .table tr:last-child td{border-bottom:none}
+    .table td:last-child{text-align:right;font-weight:900;color:#0f172a}
+
+    @media(max-width:1080px){.hero-meta{grid-template-columns:repeat(2,1fr)}.grid-main,.grid-2,.grid-3{grid-template-columns:1fr}}
+    @media(max-width:640px){.page{padding:16px}.hero{padding:26px;border-radius:26px}.hero-meta{grid-template-columns:1fr}.panel-pad{padding:21px}.chart{height:300px}.chart-lg{height:410px}.chart-xl{height:480px}}
+    @media print{body{background:#fff}.hero,.panel,.insight{box-shadow:none}.panel,.insight{break-inside:avoid}.no-print{display:none!important}.page{max-width:none;padding:0}.hero{border-radius:0}}
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Relatório executivo • Versão web</div>
+        <h1>Transporte especial para pacientes em tratamento médico</h1>
+        <p>
+          Painel estático em HTML para consulta, compartilhamento por link e publicação no GitHub Pages.
+          Os dados abaixo foram recalculados a partir da planilha original e corrigem inconsistências numéricas do PDF-base.
+        </p>
+        <div class="hero-actions no-print">
+          <button class="btn btn-primary" onclick="window.print()">Salvar como PDF</button>
+          <a class="btn btn-ghost" href="#nota-tecnica">Ver nota técnica</a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-card">
+            <span>Respostas recebidas</span>
+            <strong>65</strong>
+            <small>Universo total</small>
+          </div>
+          <div class="hero-card">
+            <span>Com registros</span>
+            <strong>18</strong>
+            <small>27,69%</small>
+          </div>
+          <div class="hero-card">
+            <span>Sem registros</span>
+            <strong>47</strong>
+            <small>72,31%</small>
+          </div>
+          <div class="hero-card">
+            <span>Procedimentos</span>
+            <strong>77</strong>
+            <small>11 em tramitação + 66 encerrados</small>
+          </div>
+          <div class="hero-card">
+            <span>Manifestações</span>
+            <strong>78</strong>
+            <small>Total normalizado</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section grid-main">
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Universo da pesquisa</div>
+          <h2>Distribuição geral das respostas</h2>
+          <p class="desc">Foram recebidas 65 respostas: 18 informaram registros relacionados ao tema e 47 indicaram ausência de registros.</p>
+          <div class="chart"><canvas id="chartRespostas"></canvas></div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panel-pad">
+          <div class="label">Síntese auditada</div>
+          <h2>Indicadores centrais</h2>
+          <p class="desc">Consolidação após padronização de respostas textuais e numéricas.</p>
+          <div class="metric-list">
+            <div class="metric-row"><div><span class="name">Procedimento instaurado</span><span class="note">Universo positivo</span></div><span class="value">9</span></div>
+            <div class="metric-row"><div><span class="name">Sem procedimento instaurado</span><span class="note">Universo positivo</span></div><span class="value">9</span></div>
+            <div class="metric-row"><div><span class="name">Transporte individual</span><span class="note">Registros declarados</span></div><span class="value">37</span></div>
+            <div class="metric-row"><div><span class="name">Transporte adaptado</span><span class="note">Registros declarados</span></div><span class="value">37</span></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section grid-3">
+      <div class="insight">
+        <span>Ente demandado</span>
+        <strong style="color:var(--rose)">Município</strong>
+        <p>Presente em 18 das 18 respostas positivas, correspondendo a 100% dos casos com registro.</p>
+      </div>
+      <div class="insight">
+        <span>Perfil predominante</span>
+        <strong style="color:var(--blue)">12</strong>
+        <p>Pacientes em tratamento contínuo representam o perfil mais recorrente entre os usuários informados.</p>
+      </div>
+      <div class="insight">
+        <span>Volume consolidado</span>
+        <strong style="color:var(--cyan)">155</strong>
+        <p>Soma de 77 procedimentos estimados e 78 manifestações estimadas após normalização dos campos.</p>
+      </div>
+    </section>
+
+    <section class="section grid-2">
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Item A</div>
+          <h2>Procedimentos instaurados</h2>
+          <p class="desc">Entre as 18 respostas positivas, 9 informaram possuir procedimentos instaurados e 9 não.</p>
+          <div class="chart"><canvas id="chartProcedimentosSimNao"></canvas></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Item B</div>
+          <h2>Entes federativos demandados</h2>
+          <p class="desc">O Município é o único ente indicado no recorte positivo.</p>
+          <div class="chart"><canvas id="chartEntes"></canvas></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section grid-2">
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Item C</div>
+          <h2>Perfil predominante do usuário</h2>
+          <p class="desc">Ranking dos perfis informados nas demandas relacionadas ao tema.</p>
+          <div class="chart-lg"><canvas id="chartPerfis"></canvas></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Item D</div>
+          <h2>Área de atuação no recorte positivo</h2>
+          <p class="desc">Distribuição correta apenas entre as 18 respostas que indicaram registros positivos.</p>
+          <div class="chart-lg"><canvas id="chartAreas"></canvas></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section grid-2">
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Item E</div>
+          <h2>Procedimentos por situação</h2>
+          <p class="desc">Total estimado de 77 procedimentos: 11 em tramitação e 66 encerrados.</p>
+          <div class="chart"><canvas id="chartProcedimentosDetalhe"></canvas></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Item F</div>
+          <h2>Manifestações e tipos de transporte</h2>
+          <p class="desc">Total estimado de 78 manifestações, com registros de transporte individual e adaptado.</p>
+          <div class="chart"><canvas id="chartManifestacoes"></canvas></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="nota-tecnica" class="section grid-2">
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Validação</div>
+          <h2>Correções aplicadas</h2>
+          <div class="note-box mt-5">
+            O PDF-base informava 68 procedimentos e 70 manifestações. A planilha original, recalculada linha a linha,
+            resulta em 77 procedimentos e 78 manifestações após normalização de respostas textuais como “três”, “cinco”,
+            “1 (uma)”, “zero”, “Não há” e “Foram encontrados quatro manifestações”.
+            Esta versão adota a planilha como fonte primária.
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-pad">
+          <div class="label">Tabela de controle</div>
+          <h2>Números finais utilizados</h2>
+          <table class="table mt-5">
+            <thead><tr><th>Indicador</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Respostas recebidas</td><td>65</td></tr>
+              <tr><td>Com registros</td><td>18</td></tr>
+              <tr><td>Sem registros</td><td>47</td></tr>
+              <tr><td>Procedimentos em tramitação</td><td>11</td></tr>
+              <tr><td>Procedimentos encerrados</td><td>66</td></tr>
+              <tr><td>Manifestações recebidas</td><td>78</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="section panel">
+      <div class="panel-pad">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <div class="label">Conclusão</div>
+            <h2>Texto executivo para incorporação ao relatório</h2>
+            <p class="desc">Texto neutro e compatível com relatório institucional, já com os dados corrigidos.</p>
+          </div>
+          <button class="btn btn-primary no-print" onclick="copiarTexto()">Copiar texto</button>
+        </div>
+
+        <article id="textoConclusao" class="report mt-6">
+          <p>Nesta data, faço a juntada do relatório consolidado dos dados obtidos por meio da pesquisa sobre transporte especial para pacientes em tratamento médico. Foram obtidas, ao todo, 65 respostas.</p>
+          <p>Deste universo, 18 respondentes informaram possuir registros relacionados à temática, enquanto 47 indicaram a ausência de demandas locais dessa natureza.</p>
+          <p>No âmbito das respostas positivas, observou-se que 9 informaram possuir procedimentos instaurados relacionados à matéria, ao passo que outras 9 registraram manifestações sem correspondente instauração de procedimentos.</p>
+          <p>A consolidação dos dados indica a existência estimada de 77 procedimentos, sendo 11 em tramitação e 66 encerrados, além de 78 manifestações recebidas. Constatou-se predominância integral de demandas envolvendo o Município, figurando como principais perfis de usuários os pacientes em tratamento contínuo, pacientes oncológicos, pessoas idosas e pessoas com deficiência.</p>
+          <p>Quanto à área de atuação, no universo das respostas positivas, as maiores concentrações recaem sobre Tutela Coletiva da Pessoa com Deficiência e Juízo Único, seguidas pela área Cível.</p>
+          <p>Registre-se que os dados quantitativos foram consolidados a partir das respostas declaradas no formulário, com normalização de campos preenchidos em formato textual e ressalva quanto à possível sobreposição entre categorias de transporte individual e transporte adaptado.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Arquivo único HTML • compatível com GitHub Pages • sem dependência de backend
+    </footer>
+  </div>
+
+  <script>
+    Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+    Chart.defaults.color = '#475569';
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0f172a';
+    Chart.defaults.plugins.tooltip.padding = 12;
+    Chart.defaults.plugins.tooltip.cornerRadius = 10;
+    Chart.defaults.plugins.tooltip.titleFont = { weight: '800' };
+    Chart.defaults.plugins.tooltip.bodyFont = { weight: '600' };
+
+    const C = {
+      navy:'#0b1f3a', blue:'#2563eb', sky:'#38bdf8', cyan:'#0891b2',
+      rose:'#be185d', violet:'#6d28d9', green:'#15803d', amber:'#b45309',
+      slate:'#64748b', gray:'#cbd5e1', grid:'#e2e8f0'
+    };
+
+    function pct(v,total){ return total ? ((v/total)*100).toFixed(2).replace('.', ',') + '%' : '0,00%'; }
+
+    const legendBottom = {
+      position:'bottom',
+      labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,boxHeight:8,padding:18,font:{size:12,weight:'700'}}
+    };
+
+    new Chart(document.getElementById('chartRespostas'), {
+      type:'doughnut',
+      data:{labels:['Com registros','Sem registros'],datasets:[{data:[18,47],backgroundColor:[C.blue,C.gray],borderColor:'#fff',borderWidth:6,hoverOffset:8}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:legendBottom,tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} (${pct(ctx.raw,65)})`}}}}
+    });
+
+    new Chart(document.getElementById('chartProcedimentosSimNao'), {
+      type:'doughnut',
+      data:{labels:['Com procedimento instaurado','Sem procedimento instaurado'],datasets:[{data:[9,9],backgroundColor:[C.blue,C.rose],borderColor:'#fff',borderWidth:6,hoverOffset:8}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:legendBottom,tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} (${pct(ctx.raw,18)})`}}}}
+    });
+
+    new Chart(document.getElementById('chartEntes'), {
+      type:'bar',
+      data:{labels:['Município','Estado','Outros'],datasets:[{label:'Registros',data:[18,0,0],backgroundColor:[C.rose,C.gray,C.sky],borderRadius:12,maxBarThickness:78}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:C.grid}},x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} registros (${pct(ctx.raw,18)})`}}}}
+    });
+
+    new Chart(document.getElementById('chartPerfis'), {
+      type:'bar',
+      data:{labels:['Tratamento contínuo','Oncológico','Pessoa idosa','Pessoa com deficiência','Criança/Adolescente','Outros'],datasets:[{label:'Registros',data:[12,6,5,4,2,1],backgroundColor:[C.blue,C.cyan,C.violet,C.rose,C.green,C.gray],borderRadius:10,maxBarThickness:38}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{precision:0},grid:{color:C.grid}},y:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`Registros: ${ctx.raw}`}}}}
+    });
+
+    new Chart(document.getElementById('chartAreas'), {
+      type:'bar',
+      data:{labels:['Tutela Coletiva da Pessoa com Deficiência','Juízo Único','Cível'],datasets:[{label:'Respostas positivas',data:[7,7,4],backgroundColor:[C.blue,C.violet,C.rose],borderRadius:10,maxBarThickness:58}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{precision:0},grid:{color:C.grid}},y:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} respostas (${pct(ctx.raw,18)})`}}}}
+    });
+
+    new Chart(document.getElementById('chartProcedimentosDetalhe'), {
+      type:'bar',
+      data:{labels:['Em tramitação','Encerrados'],datasets:[{label:'Procedimentos',data:[11,66],backgroundColor:[C.sky,C.navy],borderRadius:12,maxBarThickness:94}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:C.grid}},x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} procedimentos (${pct(ctx.raw,77)})`}}}}
+    });
+
+    new Chart(document.getElementById('chartManifestacoes'), {
+      type:'bar',
+      data:{labels:['Manifestações totais','Transporte individual','Transporte adaptado'],datasets:[{label:'Quantidade',data:[78,37,37],backgroundColor:[C.rose,C.blue,C.cyan],borderRadius:12,maxBarThickness:86}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:C.grid}},x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw}`}}}}
+    });
+
+    function copiarTexto(){
+      const texto = document.getElementById('textoConclusao').innerText;
+      navigator.clipboard.writeText(texto).then(()=>alert('Texto copiado.'));
+    }
+  </script>
+</body>
+</html>
